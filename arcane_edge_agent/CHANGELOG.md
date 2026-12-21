@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.4.2
+
+- Update the bundled Arcane agent to v3.4.2. [Upstream release notes](https://github.com/getarcaneapp/arcane/releases/tag/v3.4.2).
+
 ## 3.4.1
 
 - Update the bundled Arcane agent to v3.4.1. [Upstream release notes](https://github.com/getarcaneapp/arcane/releases/tag/v3.4.1).
