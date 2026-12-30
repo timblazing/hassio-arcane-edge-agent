@@ -36,9 +36,18 @@ Arcane.
 | --- | --- | --- |
 | `manager_api_url` | yes | Your manager's address, as reachable from this machine, e.g. `http://10.1.1.4:3552` |
 | `agent_token` | yes | The `arc_...` token from Arcane |
+| `manager_ca_file` | no | PEM certificate in Home Assistant's `/ssl` folder (e.g. `manager.crt`) for a self-signed or private CA manager |
 | `agent_transport` | no | `auto` (default), `grpc` or `websocket` |
 | `log_level` | no | `info` by default; `debug` when troubleshooting |
 | `analytics` | no | Off by default; send Arcane's anonymous usage heartbeat |
+
+**Custom CA certificate.** If your Arcane manager uses HTTPS with a self-signed
+certificate or private CA, copy its PEM certificate into Home Assistant's `/ssl`
+folder (mounted read-only by this app) and set `manager_ca_file` to its path
+relative to `/ssl` (for example `manager.crt` or `certs/ca.pem`). The agent
+adds it to the system root pool via `ARCANE_AGENT_MTLS_CA_FILE` while keeping
+TLS verification enabled. Leave it empty when using a publicly trusted
+certificate or HTTP.
 
 **Transport.** The agent always dials out to the manager and opens no ports,
 so it works behind NAT and firewalls. `auto` uses gRPC over the manager's

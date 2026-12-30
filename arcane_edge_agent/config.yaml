@@ -1,6 +1,6 @@
 # https://contributors.home-assistant.io/apps/reference/configuration/
 name: Arcane Agent
-version: "3.5.1"
+version: "3.5.1.1"
 slug: arcane_edge_agent
 description: >-
   Manage this machine's Docker containers from an Arcane manager
@@ -13,15 +13,20 @@ init: false
 # The agent manages this host's containers, so it needs the Docker API.
 # Home Assistant only grants it when Protection mode is off.
 docker_api: true
+map:
+  - type: ssl
+    read_only: true
 options:
   manager_api_url: ""
   agent_token: ""
+  manager_ca_file: ""
   agent_transport: auto
   log_level: info
   analytics: false
 schema:
   manager_api_url: url?
   agent_token: password?
+  manager_ca_file: str?
   agent_transport: list(auto|grpc|websocket)
   log_level: list(trace|debug|info|notice|warning|error|fatal)
   analytics: bool
