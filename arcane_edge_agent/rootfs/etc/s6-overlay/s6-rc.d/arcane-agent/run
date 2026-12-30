@@ -6,6 +6,8 @@
 
 declare manager_api_url
 declare agent_token
+declare manager_ca_file=""
+declare raw_ca_file
 declare agent_transport
 declare log_level
 declare docker_socket
@@ -45,6 +47,52 @@ fi
 
 if [[ "${agent_token}" != arc_* ]]; then
     bashio::log.warning "The agent token does not start with 'arc_'; check that you copied the whole token."
+fi
+
+if bashio::config.has_value 'manager_ca_file'; then
+    raw_ca_file="$(bashio::config 'manager_ca_file')"
+    raw_ca_file="${raw_ca_file#"${raw_ca_file%%[![:space:]]*}"}"
+    raw_ca_file="${raw_ca_file%"${raw_ca_file##*[![:space:]]}"}"
+
+    if [[ -n "${raw_ca_file}" ]]; then
+        # Accept either a path relative to /ssl (manager.crt) or one already
+        # prefixed with /ssl/ (/ssl/manager.crt).
+        if [[ "${raw_ca_file}" == /ssl/* ]]; then
+            raw_ca_file="${raw_ca_file#/ssl/}"
+            while [[ "${raw_ca_file}" == /* ]]; do
+                raw_ca_file="${raw_ca_file#/}"
+            done
+        fi
+        while [[ "${raw_ca_file}" == ./* ]]; do
+            raw_ca_file="${raw_ca_file#./}"
+        done
+
+        if [[ -z "${raw_ca_file}" || "${raw_ca_file}" == /* ]]; then
+            bashio::exit.nok "'manager_ca_file' must point to a file inside /ssl (for example manager.crt)."
+        fi
+
+        if [[ "${raw_ca_file}" == ".." || "${raw_ca_file}" == ../* || "${raw_ca_file}" == */.. || "${raw_ca_file}" == */../* ]]; then
+            bashio::exit.nok "'manager_ca_file' cannot escape /ssl (got: ${raw_ca_file})."
+        fi
+
+        manager_ca_file="/ssl/${raw_ca_file}"
+
+        if ! bashio::fs.file_exists "${manager_ca_file}"; then
+            bashio::exit.nok "Custom CA certificate not found at ${manager_ca_file}. Place the PEM certificate in Home Assistant's /ssl folder and set 'manager_ca_file' to its filename (for example manager.crt)."
+        fi
+
+        if [[ ! -r "${manager_ca_file}" ]]; then
+            bashio::exit.nok "Custom CA certificate at ${manager_ca_file} is not readable. Check its file permissions in /ssl."
+        fi
+
+        if [[ ! -s "${manager_ca_file}" ]]; then
+            bashio::exit.nok "Custom CA certificate at ${manager_ca_file} is empty."
+        fi
+
+        if [[ "${manager_api_url}" != https://* ]]; then
+            bashio::log.warning "'manager_ca_file' is set, but 'manager_api_url' does not use https://; the custom CA certificate will not be used."
+        fi
+    fi
 fi
 
 # Arcane only knows debug, info, warn and error, and silently treats anything
@@ -133,6 +181,10 @@ export ARCANE_AGENT_TRANSPORT="${agent_transport}"
 export ARCANE_LOG_LEVEL="${log_level}"
 export DOCKER_HOST="unix://${docker_socket}"
 
+if [[ -n "${manager_ca_file}" ]]; then
+    export ARCANE_AGENT_MTLS_CA_FILE="${manager_ca_file}"
+fi
+
 # Inside a container the agent drops to its built-in non-root user (65532) and
 # then cannot write to /data, which Home Assistant owns as root. Apps run as
 # root by design, and root is also what the Docker socket needs, so pin the
@@ -157,6 +209,9 @@ fi
 # Start
 # ------------------------------------------------------------------------------
 bashio::log.info "Manager:       ${manager_api_url}"
+if [[ -n "${manager_ca_file}" ]]; then
+    bashio::log.info "CA file:       ${manager_ca_file}"
+fi
 bashio::log.info "Transport:     ${agent_transport}"
 bashio::log.info "Docker socket: ${docker_socket}"
 bashio::log.info "Starting the Arcane agent..."

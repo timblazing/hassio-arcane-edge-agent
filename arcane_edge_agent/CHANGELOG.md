@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.5.1.1
+
+- Add an optional `manager_ca_file` setting and mount Home Assistant's `/ssl`
+  folder read-only so the agent can verify an Arcane manager using a
+  self-signed certificate or private CA.
+
 ## 3.5.1
 
 - Update the bundled Arcane agent to v3.5.1. [Upstream release notes](https://github.com/getarcaneapp/arcane/releases/tag/v3.5.1).

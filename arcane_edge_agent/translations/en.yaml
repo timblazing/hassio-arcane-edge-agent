@@ -9,6 +9,13 @@ configuration:
     description: >-
       The arc_... token from Arcane (Agents > Add Agent). An enrollment
       token (arc_etkn_...) or an existing agent's token both work.
+  manager_ca_file:
+    name: Manager CA certificate
+    description: >-
+      Optional PEM certificate filename inside Home Assistant's /ssl folder
+      (for example manager.crt) to trust when connecting to an Arcane manager
+      with a self-signed certificate or private CA. Leave empty to use only
+      system root certificates.
   agent_transport:
     name: Transport
     description: >-
