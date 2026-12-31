@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.6.0
+
+- Update the bundled Arcane agent to v3.6.0. [Upstream release notes](https://github.com/getarcaneapp/arcane/releases/tag/v3.6.0).
+
 ## 3.5.1.1
 
 - Add an optional `manager_ca_file` setting and mount Home Assistant's `/ssl`
